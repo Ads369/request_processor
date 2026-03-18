@@ -1,5 +1,5 @@
-from pathlib import Path
 import json
+from pathlib import Path
 
 from app.services.request_service import RequestService
 from app.shared.ids import normalize_request_id
@@ -11,8 +11,8 @@ def read_json_lines(path: Path) -> list[dict[str, object]]:
 
 
 def test_request_id_normalization_is_consistent() -> None:
-    value = "550e8400-e29b-41d4-a716-446655440000"
-    assert parse_request_id(value) == normalize_request_id(value)
+    assert normalize_request_id(" EXT-100 ") == "EXT-100"
+    assert parse_request_id(" EXT-100 ") == normalize_request_id(" EXT-100 ")
 
 
 def test_duplicate_messages_are_processed_once(tmp_path: Path) -> None:
@@ -22,7 +22,12 @@ def test_duplicate_messages_are_processed_once(tmp_path: Path) -> None:
     service.repository.path = db_path
     service.publisher.path = out_path
     db_path.touch(); out_path.touch()
-    service.handle({"request_id": "550e8400-e29b-41d4-a716-446655440000", "amount": 100})
-    service.handle({"request_id": "550e8400-e29b-41d4-a716-446655440000", "amount": 100})
-    assert len(read_json_lines(db_path)) == 1
-    assert len(read_json_lines(out_path)) == 1
+
+    service.handle({"request_id": " EXT-100 ", "amount": 100})
+    service.handle({"request_id": "EXT-100", "amount": 100})
+
+    rows = read_json_lines(db_path)
+    events = read_json_lines(out_path)
+    assert [row["request_id"] for row in rows] == ["EXT-100"]
+    assert [event["request_id"] for event in events] == ["EXT-100"]
+    assert [event["status"] for event in events] == ["ACCEPTED"]

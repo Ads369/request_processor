@@ -1,2 +1,3 @@
 def normalize_request_id(value: str) -> str:
-    return value.strip()
+    """Canonical request id representation used by the domain."""
+    return value.strip().upper()

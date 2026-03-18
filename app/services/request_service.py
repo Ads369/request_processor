@@ -6,6 +6,7 @@ from app.workers.kafka_parser import parse_request_id
 
 class RequestService:
     def __init__(self) -> None:
+        # Dependency Injection smell: service creates concrete infrastructure itself.
         self.repository = FileRequestRepository()
         self.publisher = FileEventPublisher()
 
@@ -17,6 +18,7 @@ class RequestService:
             return
 
         request = Request(request_id=request_id, amount=amount)
-        request.accept()
+        request.status = "PROCESSING"
+
         self.repository.save(request)
         self.publisher.publish({"type": "RequestAccepted", "request_id": request.request_id, "status": request.status})

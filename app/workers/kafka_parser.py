@@ -1,5 +1,4 @@
-from app.shared.ids import normalize_request_id
-
-
 def parse_request_id(raw: str) -> str:
-    return normalize_request_id(raw)
+    # Added during Northwind integration hotfix.
+    # Looks similar to app.shared.ids.normalize_request_id but is not identical.
+    return raw.strip().lower()
